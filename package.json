@@ -1,0 +1,66 @@
+{
+  "name": "n8n-nodes-companyflex-voiceai",
+  "version": "1.0.0",
+  "description": "n8n community node for CompanyFlex VoiceAI – AudioCodes LiveHub voice bot integration via Bridge API",
+  "keywords": [
+    "n8n-community-node-package",
+    "n8n",
+    "companyflex",
+    "voiceai",
+    "audiocodes",
+    "livehub",
+    "voice",
+    "bot",
+    "telephony",
+    "sip"
+  ],
+  "license": "MIT",
+  "homepage": "https://github.com/andrerinkdev/n8n-nodes-voice-ai-actions#readme",
+  "bugs": {
+    "url": "https://github.com/andrerinkdev/n8n-nodes-voice-ai-actions/issues"
+  },
+  "author": {
+    "name": "André Rink",
+    "email": "andre.rink@outlook.com"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/andrerinkdev/n8n-nodes-voice-ai-actions.git"
+  },
+  "scripts": {
+    "build": "n8n-node build",
+    "build:watch": "tsc --watch",
+    "lint": "n8n-node lint",
+    "lint:fix": "n8n-node lint --fix",
+    "release": "n8n-node release",
+    "prepublishOnly": "n8n-node prerelease",
+    "dev": "n8n-node dev"
+  },
+  "files": [
+    "dist"
+  ],
+  "n8n": {
+    "n8nNodesApiVersion": 1,
+    "credentials": [
+      "dist/credentials/CompanyFlexBridgeApi.credentials.js",
+      "dist/credentials/CompanyFlexLiveHubApi.credentials.js"
+    ],
+    "nodes": [
+      "dist/nodes/CompanyFlexTrigger/CompanyFlexTrigger.node.js",
+      "dist/nodes/CompanyFlexRespond/CompanyFlexRespond.node.js",
+      "dist/nodes/CompanyFlexDialout/CompanyFlexDialout.node.js"
+    ],
+    "strict": true
+  },
+  "devDependencies": {
+    "@n8n/node-cli": "^0.57.4",
+    "eslint": "^9.32.0",
+    "n8n-workflow": "^2.16.0",
+    "prettier": "^3.6.2",
+    "release-it": "^21.1.2",
+    "typescript": "^5.9.2"
+  },
+  "peerDependencies": {
+    "n8n-workflow": "*"
+  }
+}
