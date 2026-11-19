@@ -1,4 +1,4 @@
-# n8n-nodes-companyflex-voiceai
+# n8n-nodes-voice-ai-actions
 
 This is an n8n community node package. It lets you build voice bots for phone calls in n8n with CompanyFlex VoiceAI, which runs on AudioCodes LiveHub.
 
@@ -16,7 +16,7 @@ Calls reach your workflow through the LiveHub Bridge. Your workflow answers with
 
 ## Installation
 
-Follow the [installation guide](https://docs.n8n.io/integrations/community-nodes/installation/) in the n8n community nodes documentation. The package name is `n8n-nodes-companyflex-voiceai`.
+Follow the [installation guide](https://docs.n8n.io/integrations/community-nodes/installation/) in the n8n community nodes documentation. The package name is `n8n-nodes-voice-ai-actions`.
 
 ## Nodes and operations
 

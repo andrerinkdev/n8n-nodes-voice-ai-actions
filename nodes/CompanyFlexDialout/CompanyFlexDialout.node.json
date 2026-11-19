@@ -1,5 +1,5 @@
 {
-  "node": "n8n-nodes-companyflex-voiceai.companyFlexDialout",
+  "node": "n8n-nodes-voice-ai-actions.companyFlexDialout",
   "nodeVersion": "1.0",
   "codexVersion": "1.0",
   "categories": ["Communication"],

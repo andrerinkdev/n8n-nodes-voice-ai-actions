@@ -1,4 +1,4 @@
-# Architekturbeschreibung: n8n-nodes-companyflex-voiceai
+# Architekturbeschreibung: n8n-nodes-voice-ai-actions
 
 **Version:** 1.0.0 · **Autor:** André Rink · **Stand:** 2026-11-19
 
@@ -69,7 +69,7 @@ graph TB
 
 ```mermaid
 graph LR
-    subgraph pkg["n8n-nodes-companyflex-voiceai  (npm package)"]
+    subgraph pkg["n8n-nodes-voice-ai-actions  (npm package)"]
         subgraph creds["Credentials"]
             BC["CompanyFlexBridgeApi\n─────────────────\nbridgeUrl  required\napiToken   required 🔒"]
             LH["CompanyFlexLiveHubApi\n─────────────────\napiUrl     required\nclientId   required\nclientSecret required 🔒"]

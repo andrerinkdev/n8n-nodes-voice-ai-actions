@@ -1,5 +1,5 @@
 {
-  "name": "n8n-nodes-companyflex-voiceai",
+  "name": "n8n-nodes-voice-ai-actions",
   "version": "1.0.0",
   "description": "n8n community node for CompanyFlex VoiceAI – AudioCodes LiveHub voice bot integration via Bridge API",
   "keywords": [

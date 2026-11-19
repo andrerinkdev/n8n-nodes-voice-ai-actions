@@ -1,5 +1,5 @@
 {
-  "node": "n8n-nodes-companyflex-voiceai.companyFlexTrigger",
+  "node": "n8n-nodes-voice-ai-actions.companyFlexTrigger",
   "nodeVersion": "1.0",
   "codexVersion": "1.0",
   "categories": ["Communication"],
