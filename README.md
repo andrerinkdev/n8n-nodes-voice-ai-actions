@@ -69,7 +69,7 @@ Used by the Dialout node.
 1. Get the base URL of the Callout API and an API client with client ID and client secret. The secret is shown only once when the client is created.
 2. In n8n, create **CompanyFlex Callout API** credentials with these values and click **Test**.
 
-The credential test sends an empty dialout request. It cannot place a call. Only HTTP 401 or 403 counts as invalid credentials.
+The credential test sends an empty dialout request. It cannot place a call. HTTP 401 or 403 means invalid credentials. HTTP 404, 405 or 5xx means a wrong API URL or an unavailable service.
 
 ## Compatibility
 

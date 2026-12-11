@@ -100,7 +100,7 @@ graph LR
 ```
 credentials/
 ├── CompanyFlexBridgeApi.credentials.ts    ← Bridge API Auth + Credential-Test
-├── CompanyFlexCalloutApi.credentials.ts   ← Callout API Auth
+├── CompanyFlexCalloutApi.credentials.ts   ← Callout API Auth + Credential-Test
 └── companyflex.svg
 nodes/
 ├── CompanyFlexTrigger/
@@ -112,7 +112,7 @@ nodes/
 │   ├── CompanyFlexRespond.node.json
 │   └── companyflex.svg
 └── CompanyFlexDialout/
-    ├── CompanyFlexDialout.node.ts         ← Outbound Call Action + Callout-Credential-Test
+    ├── CompanyFlexDialout.node.ts         ← Outbound Call Action
     ├── CompanyFlexDialout.node.json
     └── companyflex.svg
 .github/workflows/
@@ -451,7 +451,7 @@ sequenceDiagram
 | API-Ausgang (Bridge) | Bearer Token | `authenticate` der Credential, Requests über `httpRequestWithAuthentication` |
 | API-Ausgang (Callout API) | HTTP Basic Auth | `authenticate` der Credential (`clientId:clientSecret`), Requests über `httpRequestWithAuthentication` |
 | Pfad-Parameter | URL-Encoding | `conversationId` wird per `encodeURIComponent` in den Pfad eingesetzt |
-| Credential-Test | n8n „Test“-Button | Bridge: `GET /api/v1/conversations?limit=1`. Callout API: leerer Dialout-Request, 401/403 = ungültig (löst keinen Anruf aus) |
+| Credential-Test | n8n „Test“-Button | Bridge: `GET /api/v1/conversations?limit=1`. Callout API: leerer Dialout-Request, 401/403 = ungültig, 404/405/5xx = falsche URL oder Störung (löst keinen Anruf aus) |
 | Credentials-Storage | n8n Credential-Vault | `typeOptions: { password: true }` für alle Secrets — AES-256 verschlüsselt |
 | Token-Pflicht | `required: true` | `apiToken` und alle Credentials-Felder erzwingen Konfiguration |
 
@@ -468,7 +468,7 @@ Geprüft mit dem offiziellen Tooling `@n8n/node-cli` (`npm run lint` = `n8n-node
 | `n8nNodesApiVersion: 1`, `strict: true` | ✅ | In `package.json` |
 | Keine Runtime-Dependencies | ✅ | Nur `devDependencies` und `peerDependencies: n8n-workflow` |
 | `httpRequestWithAuthentication` | ✅ | Kein manueller Auth-Header, kein raw-fetch/axios |
-| Credential-Tests | ✅ | Bridge per `test`, Callout API per `testedBy` im Dialout-Node |
+| Credential-Tests | ✅ | Bridge per `test`, Callout API per deklarativem `test` mit `ignoreHttpStatusErrors.except` |
 | `pairedItem` | ✅ | Alle Action-Node-Ausgaben |
 | `NodeApiError` / `NodeOperationError` | ✅ | Keine rohen Fehler |
 | `usableAsTool` | ✅ | Respond und Dialout |

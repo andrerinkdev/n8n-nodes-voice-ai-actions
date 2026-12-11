@@ -1,7 +1,11 @@
-import type { IAuthenticateGeneric, ICredentialType, Icon, INodeProperties } from 'n8n-workflow';
+import type {
+	IAuthenticateGeneric,
+	ICredentialTestRequest,
+	ICredentialType,
+	Icon,
+	INodeProperties,
+} from 'n8n-workflow';
 
-// The Callout API only accepts HTTP Basic auth on the dialout endpoint and offers no read-only
-// endpoint for it. The credential is therefore tested by the Dialout node (testedBy).
 export class CompanyFlexCalloutApi implements ICredentialType {
 	name = 'companyFlexCalloutApi';
 
@@ -47,6 +51,22 @@ export class CompanyFlexCalloutApi implements ICredentialType {
 				username: '={{$credentials.clientId}}',
 				password: '={{$credentials.clientSecret}}',
 			},
+		},
+	};
+
+	// The Callout API only accepts Basic auth on the dialout endpoint and has no read-only
+	// endpoint for it. An empty dialout request cannot place a call: the API answers with
+	// 401/403 for bad credentials and with a validation error (4xx) for valid ones. Only the
+	// listed status codes fail the test; 404, 405 and 5xx point to a wrong URL or an outage.
+	test: ICredentialTestRequest = {
+		request: {
+			baseURL:
+				'={{$credentials.apiUrl.endsWith("/") ? $credentials.apiUrl.slice(0, -1) : $credentials.apiUrl}}',
+			url: '/api/v1/actions/dialout',
+			method: 'POST',
+			body: {},
+			json: true,
+			ignoreHttpStatusErrors: { ignore: true, except: [401, 403, 404, 405, 500, 502, 503, 504] },
 		},
 	};
 }

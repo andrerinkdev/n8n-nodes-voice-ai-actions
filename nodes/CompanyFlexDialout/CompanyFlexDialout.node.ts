@@ -1,8 +1,5 @@
 import type {
-	ICredentialTestFunctions,
-	ICredentialsDecrypted,
 	IExecuteFunctions,
-	INodeCredentialTestResult,
 	INodeType,
 	INodeTypeDescription,
 	INodeExecutionData,
@@ -32,7 +29,6 @@ export class CompanyFlexDialout implements INodeType {
 			{
 				name: 'companyFlexCalloutApi',
 				required: true,
-				testedBy: 'calloutApiTest',
 			},
 		],
 		properties: [
@@ -117,44 +113,6 @@ export class CompanyFlexDialout implements INodeType {
 				description: 'Optional URL to receive call-status update notifications',
 			},
 		],
-	};
-
-	methods = {
-		credentialTest: {
-			// The Callout API has no read-only endpoint that accepts Basic auth. An empty dialout
-			// request cannot place a call: the API rejects it with 401/403 for bad credentials and
-			// with a validation error (4xx) when the credentials are valid.
-			async calloutApiTest(
-				this: ICredentialTestFunctions,
-				credential: ICredentialsDecrypted,
-			): Promise<INodeCredentialTestResult> {
-				const data = credential.data ?? {};
-				const apiUrl = String(data.apiUrl ?? '').replace(/\/+$/, '');
-				const auth = Buffer.from(`${data.clientId ?? ''}:${data.clientSecret ?? ''}`).toString('base64');
-				try {
-					// ICredentialTestFunctions only exposes helpers.request; httpRequest is not available here.
-					// eslint-disable-next-line @n8n/community-nodes/no-deprecated-workflow-functions
-					const response = (await this.helpers.request({
-						method: 'POST',
-						uri: `${apiUrl}/api/v1/actions/dialout`,
-						headers: { Authorization: `Basic ${auth}` },
-						body: {},
-						json: true,
-						simple: false,
-						resolveWithFullResponse: true,
-					})) as { statusCode: number };
-					if (response.statusCode === 401 || response.statusCode === 403) {
-						return { status: 'Error', message: 'Invalid Client ID or Client Secret' };
-					}
-					if (response.statusCode >= 500) {
-						return { status: 'Error', message: `Callout API returned HTTP ${response.statusCode}` };
-					}
-					return { status: 'OK', message: 'Connection successful' };
-				} catch (error) {
-					return { status: 'Error', message: `Could not reach the Callout API: ${(error as Error).message}` };
-				}
-			},
-		},
 	};
 
 	async execute(this: IExecuteFunctions): Promise<INodeExecutionData[][]> {
