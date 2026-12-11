@@ -13,5 +13,5 @@
       }
     ]
   },
-  "alias": ["voice", "phone", "call", "telephony", "sip", "audiocodes", "livehub", "companyflex"]
+  "alias": ["voice", "phone", "call", "telephony", "sip", "companyflex"]
 }

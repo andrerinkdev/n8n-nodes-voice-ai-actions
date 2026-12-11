@@ -6,7 +6,7 @@
 
 ## 1. Executive Summary
 
-Dieses Paket integriert die **CompanyFlex VoiceAI**-Plattform (AudioCodes LiveHub) als native n8n Community Nodes. Es ermöglicht das Erstellen vollständiger Sprachbot-Workflows in n8n — ohne eigene Serverinfrastruktur, ohne SIP-Know-how. Der n8n-Webhook fungiert als Bot-Logik-Endpunkt; alle Sprachkanäle (Inbound und Outbound) werden über AudioCodes LiveHub und die LiveHub Bridge abgewickelt.
+Dieses Paket integriert die **CompanyFlex VoiceAI**-Plattform als native n8n Community Nodes. Es ermöglicht das Erstellen vollständiger Sprachbot-Workflows in n8n — ohne eigene Serverinfrastruktur, ohne SIP-Know-how. Der n8n-Webhook fungiert als Bot-Logik-Endpunkt; alle Sprachkanäle (Inbound und Outbound) werden über die CompanyFlex-VoiceAI-Plattform und die CompanyFlex Bridge abgewickelt.
 
 ---
 
@@ -17,11 +17,11 @@ Das Gesamtsystem besteht aus vier Schichten:
 | Schicht | Komponente | Betrieb | Rolle |
 |---|---|---|---|
 | Telekommunikation | PSTN / SIP | Carrier | Träger des Sprachanrufs |
-| Bot-Orchestrierung | AudioCodes LiveHub | Cloud (SaaS) | TTS, STT, SIP, Bot-Framework |
-| Event-Bridge | LiveHub Bridge | Self-hosted / Cloud | Übersetzt LiveHub-Events in HTTPS-Webhooks |
+| Bot-Orchestrierung | CompanyFlex VoiceAI Plattform | Cloud (SaaS) | TTS, STT, SIP, Bot-Framework |
+| Event-Bridge | CompanyFlex Bridge | Self-hosted / Cloud | Übersetzt Plattform-Events in HTTPS-Webhooks |
 | Workflow-Engine | n8n | Cloud / Self-hosted | Bot-Logik, KI-Integration, CRM, etc. |
 
-**Kernprinzip:** n8n stellt kein öffentliches SIP-Interface bereit. Die **LiveHub Bridge** übernimmt die Vermittlung: Sie empfängt Bot-Framework-Events von LiveHub und sendet sie als HTTPS-Webhooks an n8n. Antworten gehen denselben Weg zurück. n8n benötigt dafür nur ausgehenden HTTPS-Traffic — kein offener Port, keine SIP-Konfiguration.
+**Kernprinzip:** n8n stellt kein öffentliches SIP-Interface bereit. Die **CompanyFlex Bridge** übernimmt die Vermittlung: Sie empfängt Bot-Framework-Events von der Plattform und sendet sie als HTTPS-Webhooks an n8n. Antworten gehen denselben Weg zurück. n8n benötigt dafür nur ausgehenden HTTPS-Traffic — kein offener Port, keine SIP-Konfiguration.
 
 ```mermaid
 graph TB
@@ -29,12 +29,12 @@ graph TB
         Caller["📞 Anrufer / Teilnehmer"]
     end
 
-    subgraph lh_cloud["AudioCodes LiveHub  ☁  Cloud"]
-        LH_Engine["LiveHub Engine\nBot-Orchestrierung + TTS/STT"]
+    subgraph lh_cloud["CompanyFlex VoiceAI Plattform  ☁  Cloud"]
+        LH_Engine["Voice Engine\nBot-Orchestrierung + TTS/STT"]
         SIP_GW["SIP Gateway\nMedia Handling"]
     end
 
-    subgraph bridge_host["LiveHub Bridge  🖥  (Self-hosted / Cloud)"]
+    subgraph bridge_host["CompanyFlex Bridge  🖥  (Self-hosted / Cloud)"]
         Bridge["Bridge REST API\nHTTPS :443\n/api/v1/conversations/..."]
     end
 
@@ -72,7 +72,7 @@ graph LR
     subgraph pkg["n8n-nodes-voice-ai-actions  (npm package)"]
         subgraph creds["Credentials"]
             BC["CompanyFlexBridgeApi\n─────────────────\nbridgeUrl  required\napiToken   required 🔒"]
-            LH["CompanyFlexLiveHubApi\n─────────────────\napiUrl     required\nclientId   required\nclientSecret required 🔒"]
+            LH["CompanyFlexCalloutApi\n─────────────────\napiUrl     required\nclientId   required\nclientSecret required 🔒"]
         end
 
         subgraph nodes["Nodes"]
@@ -100,7 +100,7 @@ graph LR
 ```
 credentials/
 ├── CompanyFlexBridgeApi.credentials.ts    ← Bridge API Auth + Credential-Test
-├── CompanyFlexLiveHubApi.credentials.ts   ← LiveHub Cloud Auth
+├── CompanyFlexCalloutApi.credentials.ts   ← Callout API Auth
 └── companyflex.svg
 nodes/
 ├── CompanyFlexTrigger/
@@ -112,7 +112,7 @@ nodes/
 │   ├── CompanyFlexRespond.node.json
 │   └── companyflex.svg
 └── CompanyFlexDialout/
-    ├── CompanyFlexDialout.node.ts         ← Outbound Call Action + LiveHub-Credential-Test
+    ├── CompanyFlexDialout.node.ts         ← Outbound Call Action + Callout-Credential-Test
     ├── CompanyFlexDialout.node.json
     └── companyflex.svg
 .github/workflows/
@@ -130,15 +130,15 @@ Das Paket hat bewusst **zwei getrennte Credential-Sets**, weil zwei unterschiedl
 
 | Feld | Typ | Zweck |
 |---|---|---|
-| `bridgeUrl` | string, required | Base-URL der selbst-gehosteten LiveHub Bridge |
+| `bridgeUrl` | string, required | Base-URL der selbst-gehosteten CompanyFlex Bridge |
 | `apiToken` | string, required, secret | Bearer-Token zur Webhook-Authentifizierung |
 
-**`CompanyFlexLiveHubApi`** — ausschließlich für Dialout
+**`CompanyFlexCalloutApi`** — ausschließlich für Dialout
 
 | Feld | Typ | Zweck |
 |---|---|---|
-| `apiUrl` | string, required | `https://livehub.audiocodes.io` (Standard) |
-| `clientId` | string, required | OAuth2 Client ID aus dem LiveHub Portal |
+| `apiUrl` | string, required | Base-URL der Callout API (kein Standardwert) |
+| `clientId` | string, required | Client ID des API-Clients |
 | `clientSecret` | string, required, secret | OAuth2 Client Secret |
 
 > **Design-Entscheidung:** Die `botId` wurde bewusst **nicht** in die Credentials aufgenommen. Sie ist ein Konfigurationswert (welcher Bot soll anrufen), kein Secret. Im `CompanyFlexDialout`-Node als Parameter konfiguriert, können verschiedene Bots mit demselben Credential-Set genutzt werden.
@@ -236,7 +236,7 @@ flowchart LR
 
 ### 4.2 CompanyFlexRespond — Response Action Node
 
-**Rolle:** Sendet eine Reaktion auf einen aktiven Anruf zurück an die LiveHub Bridge. Jede Ausführung löst genau einen API-Call aus.
+**Rolle:** Sendet eine Reaktion auf einen aktiven Anruf zurück an die CompanyFlex Bridge. Jede Ausführung löst genau einen API-Call aus.
 
 **Technischer Steckbrief:**
 
@@ -274,20 +274,20 @@ flowchart LR
 }
 ```
 
-> **Agent Assist Support:** Die TTS-Action unterstützt `targetParticipant` (`customer` / `agent`) für LiveHub Agent Assist Szenarien — wo Bot und Agent gleichzeitig im Call sind und selektiv angesprochen werden können.
+> **Agent Assist Support:** Die TTS-Action unterstützt `targetParticipant` (`customer` / `agent`) für Agent-Assist-Szenarien — wo Bot und Agent gleichzeitig im Call sind und selektiv angesprochen werden können.
 
 ---
 
 ### 4.3 CompanyFlexDialout — Outbound Call Action Node
 
-**Rolle:** Initiiert einen ausgehenden Anruf über die LiveHub Cloud API. Nach dem Abnehmen übernimmt der Bot die Konversation — der Dialout-Node selbst ist dann fertig.
+**Rolle:** Initiiert einen ausgehenden Anruf über die CompanyFlex Callout API. Nach dem Abnehmen übernimmt der Bot die Konversation — der Dialout-Node selbst ist dann fertig.
 
 **Technischer Steckbrief:**
 
 | Eigenschaft | Wert |
 |---|---|
 | n8n-Typ | Action Node (`IExecuteFunctions`) |
-| API | LiveHub Cloud: `POST /api/v1/actions/dialout` |
+| API | Callout API: `POST /api/v1/actions/dialout` |
 | Auth | HTTP Basic Auth (`clientId:clientSecret`, Base64) |
 | Inputs / Outputs | 1 × main / 1 × main |
 | `continueOnFail` | Unterstützt |
@@ -296,9 +296,9 @@ flowchart LR
 
 | Parameter | Typ | Pflicht | Beschreibung |
 |---|---|---|---|
-| `botId` | string | ✅ | UUID des LiveHub-Bots |
+| `botId` | string | ✅ | UUID des Bots |
 | `target` | string (E.164) | ✅ | Zielrufnummer, wird zu `tel:+49...` normalisiert |
-| `caller` | string (E.164) | ✅ | Anrufer-ID (muss in LiveHub konfiguriert sein) |
+| `caller` | string (E.164) | ✅ | Anrufer-ID (muss für den Account freigegeben sein) |
 | `callerDisplayName` | string | — | Anzeigename für den Anrufer |
 | `metadata` | JSON Object | — | Beliebige Daten als `dialoutMetadata` im call.start |
 | `answerTimeoutSec` | number | — | Wartezeit bis Abbruch (Standard: 20 s, immer gesendet) |
@@ -340,8 +340,8 @@ Caller:  "tel:+4930123456"        →  +4930123456  (Prefix entfernt, E.164 vali
 sequenceDiagram
     autonumber
     participant C as Anrufer
-    participant LH as LiveHub Cloud
-    participant B as LiveHub Bridge
+    participant LH as Voice-Plattform
+    participant B as CompanyFlex Bridge
     participant T as n8n Trigger
     participant W as Workflow Logic
     participant R as n8n Respond
@@ -380,16 +380,16 @@ sequenceDiagram
 **Ablauf in Schritten:**
 
 ```
-1.  Anrufer wählt eine Nummer → SIP INVITE an LiveHub
-2.  LiveHub sendet call.start an Bridge
+1.  Anrufer wählt eine Nummer → SIP INVITE an die Voice-Plattform
+2.  Voice-Plattform sendet call.start an Bridge
 3.  Bridge → POST /webhook an n8n (Bearer Token)
 4.  n8n antwortet sofort 200 OK
 5.  Trigger routet zu Output 0 (call.start)
 6.  Workflow-Logik generiert Begrüßungstext
 7.  Respond-Node → POST /conversations/{id}/text an Bridge
-8.  Bridge → TTS-Instruktion an LiveHub
-9.  LiveHub spricht Text zu Anrufer
-10. Anrufer spricht → LiveHub STT → message Event → Output 1
+8.  Bridge → TTS-Instruktion an die Voice-Plattform
+9.  Voice-Plattform spricht Text zu Anrufer
+10. Anrufer spricht → STT der Voice-Plattform → message Event → Output 1
 11. Workflow verarbeitet (KI, Datenbank, etc.)
 12. Respond-Node antwortet oder transferiert
 13. Anruf endet → call.end → Output 3 → Cleanup-Logik
@@ -404,9 +404,9 @@ sequenceDiagram
     autonumber
     participant W as n8n Workflow
     participant D as CompanyFlex Dialout
-    participant LH as LiveHub Cloud API
+    participant LH as Callout API
     participant Z as Zielrufnummer
-    participant B as LiveHub Bridge
+    participant B as CompanyFlex Bridge
     participant T as n8n Trigger
 
     W->>D: Execute Item { botId, target, caller, metadata, ... }
@@ -430,9 +430,9 @@ sequenceDiagram
 
 ```
 1.  Workflow-Trigger (Schedule, CRM-Event, HTTP, ...)
-2.  Dialout-Node → POST /api/v1/actions/dialout an LiveHub
-3.  LiveHub antwortet mit { conversationId }
-4.  LiveHub ruft Zielrufnummer an (SIP)
+2.  Dialout-Node → POST /api/v1/actions/dialout an die Callout API
+3.  Callout API antwortet mit { conversationId }
+4.  Voice-Plattform ruft Zielrufnummer an (SIP)
 5.  Ziel nimmt ab → call.start Event mit mode: "dialout"
 6.  Ab hier: identisch mit Inbound-Dialog
     (Trigger → Output 0 → Workflow → Respond)
@@ -449,9 +449,9 @@ sequenceDiagram
 | Webhook-Eingang | Bearer Token | `Authorization: Bearer <token>`, zeitkonstanter Vergleich bei jedem Request, leerer Token wird abgelehnt |
 | Token-Fehler | 401 vor Verarbeitung | `res.status(401)` + `noWebhookResponse: true` verhindert doppelte Response |
 | API-Ausgang (Bridge) | Bearer Token | `authenticate` der Credential, Requests über `httpRequestWithAuthentication` |
-| API-Ausgang (LiveHub) | HTTP Basic Auth | `authenticate` der Credential (`clientId:clientSecret`), Requests über `httpRequestWithAuthentication` |
+| API-Ausgang (Callout API) | HTTP Basic Auth | `authenticate` der Credential (`clientId:clientSecret`), Requests über `httpRequestWithAuthentication` |
 | Pfad-Parameter | URL-Encoding | `conversationId` wird per `encodeURIComponent` in den Pfad eingesetzt |
-| Credential-Test | n8n „Test“-Button | Bridge: `GET /api/v1/conversations?limit=1`. LiveHub: leerer Dialout-Request, 401/403 = ungültig (löst keinen Anruf aus) |
+| Credential-Test | n8n „Test“-Button | Bridge: `GET /api/v1/conversations?limit=1`. Callout API: leerer Dialout-Request, 401/403 = ungültig (löst keinen Anruf aus) |
 | Credentials-Storage | n8n Credential-Vault | `typeOptions: { password: true }` für alle Secrets — AES-256 verschlüsselt |
 | Token-Pflicht | `required: true` | `apiToken` und alle Credentials-Felder erzwingen Konfiguration |
 
@@ -468,7 +468,7 @@ Geprüft mit dem offiziellen Tooling `@n8n/node-cli` (`npm run lint` = `n8n-node
 | `n8nNodesApiVersion: 1`, `strict: true` | ✅ | In `package.json` |
 | Keine Runtime-Dependencies | ✅ | Nur `devDependencies` und `peerDependencies: n8n-workflow` |
 | `httpRequestWithAuthentication` | ✅ | Kein manueller Auth-Header, kein raw-fetch/axios |
-| Credential-Tests | ✅ | Bridge per `test`, LiveHub per `testedBy` im Dialout-Node |
+| Credential-Tests | ✅ | Bridge per `test`, Callout API per `testedBy` im Dialout-Node |
 | `pairedItem` | ✅ | Alle Action-Node-Ausgaben |
 | `NodeApiError` / `NodeOperationError` | ✅ | Keine rohen Fehler |
 | `usableAsTool` | ✅ | Respond und Dialout |
@@ -488,5 +488,5 @@ Geprüft mit dem offiziellen Tooling `@n8n/node-cli` (`npm run lint` = `n8n-node
 | **Kein Dialout-Status-Polling** | Nach dem Dialout gibt es keine Callback-Mechanik über den Node — der Workflow muss `conversationId` speichern und im Trigger abgleichen |
 | **Kein Token-Rotation-Support** | Ein abgelaufener/gewechselter Token erfordert manuelle Credential-Aktualisierung |
 | **Kein Multi-Bot-Routing im Trigger** | Wenn mehrere Bots denselben Webhook nutzen, muss `botId` im Workflow per Switch gefiltert werden |
-| **Basic Auth (kein OAuth2-Flow)** | LiveHub nutzt Client Credentials — eine echte OAuth2-Token-Erneuerung wäre robuster bei langen Laufzeiten |
+| **Basic Auth (kein OAuth2-Flow)** | Die Callout API nutzt Client Credentials — eine echte OAuth2-Token-Erneuerung wäre robuster bei langen Laufzeiten |
 | **E.164 nur für `tel:`-Nummern** | SIP-URIs (`sip:user@domain`) werden nicht gegen E.164 validiert — Absicht, da SIP-URIs kein E.164-Format haben |

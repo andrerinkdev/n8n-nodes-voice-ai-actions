@@ -22,7 +22,7 @@ export class CompanyFlexDialout implements INodeType {
 		usableAsTool: true,
 		subtitle: '={{ $parameter["target"] ? "Call " + $parameter["target"] : "" }}',
 		description:
-			'Initiate an outbound call via CompanyFlex VoiceAI (AudioCodes LiveHub). The call is connected to your Voice Bot after the target answers.',
+			'Initiate an outbound call via CompanyFlex VoiceAI. The call is connected to your Voice Bot after the target answers.',
 		defaults: {
 			name: 'CompanyFlex VoiceAI Dialout',
 		},
@@ -30,9 +30,9 @@ export class CompanyFlexDialout implements INodeType {
 		outputs: [NodeConnectionTypes.Main],
 		credentials: [
 			{
-				name: 'companyFlexLiveHubApi',
+				name: 'companyFlexCalloutApi',
 				required: true,
-				testedBy: 'liveHubApiTest',
+				testedBy: 'calloutApiTest',
 			},
 		],
 		properties: [
@@ -43,8 +43,7 @@ export class CompanyFlexDialout implements INodeType {
 				default: '',
 				required: true,
 				placeholder: 'ab4d6b13-1ecf-4bdf-86da-ac5eb7e23922',
-				description:
-					'UUID of the bot in LiveHub (Portal > Bot Connections > select the bot > copy ID)',
+				description: 'UUID of the bot that handles the call after the target answers',
 			},
 			{
 				displayName: 'Target Number',
@@ -63,7 +62,7 @@ export class CompanyFlexDialout implements INodeType {
 				required: true,
 				placeholder: '+4930123456',
 				description:
-					'Caller ID in E.164 format shown to the called party. Must be an allowed number configured in LiveHub.',
+					'Caller ID in E.164 format shown to the called party. Must be a number that is allowed for your account.',
 			},
 			{
 				displayName: 'Caller Display Name',
@@ -122,10 +121,10 @@ export class CompanyFlexDialout implements INodeType {
 
 	methods = {
 		credentialTest: {
-			// LiveHub has no read-only endpoint that accepts Basic auth. An empty dialout request
-			// cannot place a call: LiveHub rejects it with 401/403 for bad credentials and with
-			// a validation error (4xx) when the credentials are valid.
-			async liveHubApiTest(
+			// The Callout API has no read-only endpoint that accepts Basic auth. An empty dialout
+			// request cannot place a call: the API rejects it with 401/403 for bad credentials and
+			// with a validation error (4xx) when the credentials are valid.
+			async calloutApiTest(
 				this: ICredentialTestFunctions,
 				credential: ICredentialsDecrypted,
 			): Promise<INodeCredentialTestResult> {
@@ -148,11 +147,11 @@ export class CompanyFlexDialout implements INodeType {
 						return { status: 'Error', message: 'Invalid Client ID or Client Secret' };
 					}
 					if (response.statusCode >= 500) {
-						return { status: 'Error', message: `LiveHub returned HTTP ${response.statusCode}` };
+						return { status: 'Error', message: `Callout API returned HTTP ${response.statusCode}` };
 					}
 					return { status: 'OK', message: 'Connection successful' };
 				} catch (error) {
-					return { status: 'Error', message: `Could not reach LiveHub: ${(error as Error).message}` };
+					return { status: 'Error', message: `Could not reach the Callout API: ${(error as Error).message}` };
 				}
 			},
 		},
@@ -161,7 +160,7 @@ export class CompanyFlexDialout implements INodeType {
 	async execute(this: IExecuteFunctions): Promise<INodeExecutionData[][]> {
 		const items = this.getInputData();
 		const returnData: INodeExecutionData[] = [];
-		const credentials = await this.getCredentials('companyFlexLiveHubApi');
+		const credentials = await this.getCredentials('companyFlexCalloutApi');
 
 		const apiUrl = String(credentials.apiUrl ?? '').replace(/\/+$/, '');
 		const clientId = credentials.clientId as string;
@@ -170,13 +169,13 @@ export class CompanyFlexDialout implements INodeType {
 		if (!apiUrl) {
 			throw new NodeOperationError(
 				this.getNode(),
-				'LiveHub API URL is required in credentials',
+				'Callout API URL is required in credentials',
 			);
 		}
 		if (!clientId || !clientSecret) {
 			throw new NodeOperationError(
 				this.getNode(),
-				'LiveHub API credentials (Client ID and Secret) are required',
+				'Callout API credentials (Client ID and Secret) are required',
 			);
 		}
 
@@ -259,7 +258,7 @@ export class CompanyFlexDialout implements INodeType {
 				try {
 					responseBody = (await this.helpers.httpRequestWithAuthentication.call(
 						this,
-						'companyFlexLiveHubApi',
+						'companyFlexCalloutApi',
 						{
 							method: 'POST',
 							url: `${apiUrl}/api/v1/actions/dialout`,

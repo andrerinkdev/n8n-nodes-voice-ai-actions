@@ -23,7 +23,7 @@ export class CompanyFlexBridgeApi implements ICredentialType {
 			default: '',
 			placeholder: 'https://bridge.example.com',
 			required: true,
-			description: 'Base URL of the LiveHub Bridge API',
+			description: 'Base URL of the CompanyFlex Bridge API',
 		},
 		{
 			displayName: 'API Token',

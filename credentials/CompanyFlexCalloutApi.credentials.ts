@@ -1,24 +1,25 @@
 import type { IAuthenticateGeneric, ICredentialType, Icon, INodeProperties } from 'n8n-workflow';
 
-// LiveHub only accepts HTTP Basic auth on the dialout endpoint and offers no read-only
+// The Callout API only accepts HTTP Basic auth on the dialout endpoint and offers no read-only
 // endpoint for it. The credential is therefore tested by the Dialout node (testedBy).
-export class CompanyFlexLiveHubApi implements ICredentialType {
-	name = 'companyFlexLiveHubApi';
+export class CompanyFlexCalloutApi implements ICredentialType {
+	name = 'companyFlexCalloutApi';
 
-	displayName = 'CompanyFlex LiveHub API';
+	displayName = 'CompanyFlex Callout API';
 
 	icon: Icon = { light: 'file:companyflex.svg', dark: 'file:companyflex.svg' };
 
-	documentationUrl = 'https://techdocs.audiocodes.com/livehub/Content/LiveHub/Dialout%20API.htm';
+	documentationUrl = 'https://github.com/andrerinkdev/n8n-nodes-voice-ai-actions#credentials';
 
 	properties: INodeProperties[] = [
 		{
-			displayName: 'LiveHub API URL',
+			displayName: 'Callout API URL',
 			name: 'apiUrl',
 			type: 'string',
-			default: 'https://livehub.audiocodes.io',
+			default: '',
 			required: true,
-			description: 'Base URL of the LiveHub REST API',
+			placeholder: 'https://callout.example.com',
+			description: 'Base URL of the Callout API',
 		},
 		{
 			displayName: 'Client ID',
@@ -26,7 +27,7 @@ export class CompanyFlexLiveHubApi implements ICredentialType {
 			type: 'string',
 			default: '',
 			required: true,
-			description: 'API client ID from LiveHub Portal > Manage Account > API Clients',
+			description: 'API client ID for the Callout API',
 		},
 		{
 			displayName: 'Client Secret',

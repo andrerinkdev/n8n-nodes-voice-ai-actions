@@ -1,14 +1,12 @@
 {
   "name": "n8n-nodes-voice-ai-actions",
   "version": "1.0.0",
-  "description": "n8n community node for CompanyFlex VoiceAI – AudioCodes LiveHub voice bot integration via Bridge API",
+  "description": "n8n community nodes for CompanyFlex VoiceAI voice bots: call events, call control and outbound calls",
   "keywords": [
     "n8n-community-node-package",
     "n8n",
     "companyflex",
     "voiceai",
-    "audiocodes",
-    "livehub",
     "voice",
     "bot",
     "telephony",
@@ -43,7 +41,7 @@
     "n8nNodesApiVersion": 1,
     "credentials": [
       "dist/credentials/CompanyFlexBridgeApi.credentials.js",
-      "dist/credentials/CompanyFlexLiveHubApi.credentials.js"
+      "dist/credentials/CompanyFlexCalloutApi.credentials.js"
     ],
     "nodes": [
       "dist/nodes/CompanyFlexTrigger/CompanyFlexTrigger.node.js",

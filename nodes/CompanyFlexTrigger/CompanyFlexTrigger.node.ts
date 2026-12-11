@@ -85,7 +85,7 @@ export class CompanyFlexTrigger implements INodeType {
 		version: 1,
 		subtitle: '={{ $parameter["botId"] === "*" ? "All bots" : "Bot " + $parameter["botId"] }}',
 		description:
-			'Receives voice call events from CompanyFlex VoiceAI via LiveHub Bridge. Each event type routes to a dedicated output.',
+			'Receives voice call events from CompanyFlex VoiceAI via the CompanyFlex Bridge. Each event type routes to a dedicated output.',
 		defaults: {
 			name: 'CompanyFlex VoiceAI Trigger',
 		},
@@ -122,7 +122,7 @@ export class CompanyFlexTrigger implements INodeType {
 				required: true,
 				placeholder: 'ab4d6b13-1ecf-4bdf-86da-ac5eb7e23922',
 				description:
-					'LiveHub bot whose calls this trigger receives. Use * for the default route that covers all bots without their own route.',
+					'Bot whose calls this trigger receives. Use * for the default route that covers all bots without their own route.',
 			},
 			{
 				displayName: 'Register Route Automatically',
@@ -130,11 +130,11 @@ export class CompanyFlexTrigger implements INodeType {
 				type: 'boolean',
 				default: true,
 				description:
-					'Whether to create the route in the LiveHub Bridge on activation and remove it on deactivation. Turn off to manage routes manually in the Bridge admin dashboard.',
+					'Whether to create the route in the CompanyFlex Bridge on activation and remove it on deactivation. Turn off to manage routes manually in the Bridge admin dashboard.',
 			},
 			{
 				displayName:
-					'Copy the webhook URL and add it as a route in your LiveHub Bridge admin dashboard. Set the same API token on the route as in the Bridge API credentials.',
+					'Copy the webhook URL and add it as a route in your CompanyFlex Bridge admin dashboard. Set the same API token on the route as in the Bridge API credentials.',
 				name: 'manualNotice',
 				type: 'notice',
 				default: '',

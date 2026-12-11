@@ -13,5 +13,5 @@
       }
     ]
   },
-  "alias": ["voice", "phone", "tts", "transfer", "hangup", "audiocodes", "livehub", "companyflex"]
+  "alias": ["voice", "phone", "tts", "transfer", "hangup", "companyflex"]
 }

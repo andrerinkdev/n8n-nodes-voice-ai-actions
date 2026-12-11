@@ -1,8 +1,8 @@
 # n8n-nodes-voice-ai-actions
 
-This is an n8n community node package. It lets you build voice bots for phone calls in n8n with CompanyFlex VoiceAI, which runs on AudioCodes LiveHub.
+This is an n8n community node package. It lets you build voice bots for phone calls in n8n with CompanyFlex VoiceAI.
 
-Calls reach your workflow through the LiveHub Bridge. Your workflow answers with speech, transfers or hangs up, and can start outbound calls. n8n needs no SIP setup and no open inbound port besides its normal webhook URL.
+Calls reach your workflow through the CompanyFlex Bridge. Your workflow answers with speech, transfers or hangs up, and can start outbound calls. n8n needs no SIP setup and no open inbound port besides its normal webhook URL.
 
 [n8n](https://n8n.io/) is a [fair-code licensed](https://docs.n8n.io/sustainable-use-license/) workflow automation platform.
 
@@ -22,7 +22,7 @@ Follow the [installation guide](https://docs.n8n.io/integrations/community-nodes
 
 ### CompanyFlex VoiceAI Trigger
 
-Starts a workflow for every call event that the LiveHub Bridge sends. Each event type has its own output, so you do not need a Switch node.
+Starts a workflow for every call event that the CompanyFlex Bridge sends. Each event type has its own output, so you do not need a Switch node.
 
 | Output | Event | When it fires |
 |---|---|---|
@@ -46,7 +46,7 @@ Acts on an active call. It needs the conversation ID from the trigger.
 
 ### CompanyFlex VoiceAI Dialout
 
-Starts an outbound call through LiveHub. When the called person answers, the call connects to your bot and the trigger receives `call.start` with `mode: "dialout"`. The node returns the `conversationId` right away. Store it if a later workflow step needs to match the call.
+Starts an outbound call through the CompanyFlex Callout API. When the called person answers, the call connects to your bot and the trigger receives `call.start` with `mode: "dialout"`. The node returns the `conversationId` right away. Store it if a later workflow step needs to match the call.
 
 Options include caller ID and display name, answer timeout, answering machine detection, metadata for the bot, and a status notification URL.
 
@@ -56,26 +56,25 @@ Options include caller ID and display name, answer timeout, answering machine de
 
 Used by the Trigger and Respond nodes.
 
-1. Get the base URL of your LiveHub Bridge, for example `https://bridge.example.com`.
+1. Get the base URL of your CompanyFlex Bridge, for example `https://bridge.example.com`.
 2. Create an API token in the Bridge admin dashboard. Use a random value of at least 32 bytes.
 3. In n8n, create **CompanyFlex Bridge API** credentials with both values and click **Test**.
 
 The trigger uses the same token to check every incoming webhook request. Requests without the correct `Authorization: Bearer <token>` header are rejected with HTTP 401.
 
-### CompanyFlex LiveHub API
+### CompanyFlex Callout API
 
 Used by the Dialout node.
 
-1. In the LiveHub portal, open **Manage Account > API Clients** and create an API client.
-2. Copy the client ID and the client secret. LiveHub shows the secret only once.
-3. In n8n, create **CompanyFlex LiveHub API** credentials. Keep the default API URL unless AudioCodes gave you a different one.
+1. Get the base URL of the Callout API and an API client with client ID and client secret. The secret is shown only once when the client is created.
+2. In n8n, create **CompanyFlex Callout API** credentials with these values and click **Test**.
 
 The credential test sends an empty dialout request. It cannot place a call. Only HTTP 401 or 403 counts as invalid credentials.
 
 ## Compatibility
 
 - Requires n8n 1.0 or later with community nodes enabled.
-- Requires a LiveHub Bridge that serves the versioned `/api/v1` API.
+- Requires a CompanyFlex Bridge that serves the versioned `/api/v1` API.
 
 ## Usage
 
@@ -92,9 +91,6 @@ For outbound calls, start the workflow with any trigger, for example a schedule 
 ## Resources
 
 - [n8n community nodes documentation](https://docs.n8n.io/integrations/#community-nodes)
-- [AudioCodes LiveHub documentation](https://techdocs.audiocodes.com/livehub/)
-- [LiveHub Dialout API](https://techdocs.audiocodes.com/livehub/Content/LiveHub/Dialout%20API.htm)
-
 ## Version history
 
 See [CHANGELOG.md](CHANGELOG.md).

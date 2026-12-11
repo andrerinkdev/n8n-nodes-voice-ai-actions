@@ -27,7 +27,7 @@ export class CompanyFlexRespond implements INodeType {
 		subtitle:
 			"={{ ({text:'Send Text (TTS)',hangup:'Hang Up',transfer:'Transfer Call',startRecognition:'Start Recognition',stopRecognition:'Stop Recognition',custom:'Send Custom Activity'})[$parameter['action']] }}",
 		description:
-			'Send a response back to an active call via CompanyFlex VoiceAI LiveHub Bridge. Supports TTS, transfer, hangup, and recognition control.',
+			'Send a response back to an active call via the CompanyFlex Bridge. Supports TTS, transfer, hangup, and recognition control.',
 		defaults: {
 			name: 'CompanyFlex VoiceAI Respond',
 		},
