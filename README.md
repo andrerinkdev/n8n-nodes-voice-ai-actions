@@ -1,3 +1,5 @@
+<img src=".github/assets/logo.svg" alt="Voice AI logo" width="96" height="96">
+
 # n8n-nodes-voice-ai-actions
 
 This is an n8n community node package. It lets you build voice bots for phone calls in n8n with CompanyFlex VoiceAI.
