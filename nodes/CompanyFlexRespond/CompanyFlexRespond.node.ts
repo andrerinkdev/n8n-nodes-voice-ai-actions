@@ -25,7 +25,7 @@ export class CompanyFlexRespond implements INodeType {
 		version: 1,
 		usableAsTool: true,
 		subtitle:
-			"={{ ({text:'Send Text (TTS)',hangup:'Hang Up',transfer:'Transfer Call',startRecognition:'Start Recognition',stopRecognition:'Stop Recognition',custom:'Send Custom Activity'})[$parameter['action']] }}",
+			"={{ ({text:'Send Text (TTS)',hangup:'Hang Up',transfer:'Transfer Call',startRecognition:'Start Recognition',stopRecognition:'Stop Recognition',custom:'Send Custom Activity'})[$parameter['operation']] }}",
 		description:
 			'Send a response back to an active call via the CompanyFlex Bridge. Supports TTS, transfer, hangup, and recognition control.',
 		defaults: {
@@ -49,9 +49,22 @@ export class CompanyFlexRespond implements INodeType {
 				description: 'The conversation ID from the Trigger node',
 			},
 			{
-				displayName: 'Action',
-				name: 'action',
+				displayName: 'Resource',
+				name: 'resource',
 				type: 'options',
+				noDataExpression: true,
+				options: [
+					{ name: 'Call', value: 'call' },
+					{ name: 'Speech Recognition', value: 'recognition' },
+				],
+				default: 'call',
+			},
+			{
+				displayName: 'Operation',
+				name: 'operation',
+				type: 'options',
+				noDataExpression: true,
+				displayOptions: { show: { resource: ['call'] } },
 				options: [
 					{
 						name: 'Hang Up',
@@ -72,27 +85,35 @@ export class CompanyFlexRespond implements INodeType {
 						action: 'Speak text to the caller',
 					},
 					{
-						name: 'Start Recognition',
-						value: 'startRecognition',
-						description: 'Start STT for a participant',
-						action: 'Start speech recognition',
-					},
-					{
-						name: 'Stop Recognition',
-						value: 'stopRecognition',
-						description: 'Stop STT for a participant',
-						action: 'Stop speech recognition',
-					},
-					{
-						name: 'Transfer Call',
+						name: 'Transfer',
 						value: 'transfer',
 						description: 'Transfer call to another number',
 						action: 'Transfer the call',
 					},
 				],
 				default: 'text',
-				required: true,
+			},
+			{
+				displayName: 'Operation',
+				name: 'operation',
+				type: 'options',
 				noDataExpression: true,
+				displayOptions: { show: { resource: ['recognition'] } },
+				options: [
+					{
+						name: 'Start',
+						value: 'startRecognition',
+						description: 'Start speech recognition for a participant',
+						action: 'Start speech recognition',
+					},
+					{
+						name: 'Stop',
+						value: 'stopRecognition',
+						description: 'Stop speech recognition for a participant',
+						action: 'Stop speech recognition',
+					},
+				],
+				default: 'startRecognition',
 			},
 
 			// --- Text (TTS) ---
@@ -103,7 +124,7 @@ export class CompanyFlexRespond implements INodeType {
 				typeOptions: { rows: 3 },
 				default: '',
 				required: true,
-				displayOptions: { show: { action: ['text'] } },
+				displayOptions: { show: { operation: ['text'] } },
 				description: 'Text to speak via TTS',
 			},
 			{
@@ -112,7 +133,7 @@ export class CompanyFlexRespond implements INodeType {
 				type: 'collection',
 				placeholder: 'Add Option',
 				default: {},
-				displayOptions: { show: { action: ['text'] } },
+				displayOptions: { show: { operation: ['text'] } },
 				options: [
 					{
 						displayName: 'Target Participant',
@@ -134,7 +155,7 @@ export class CompanyFlexRespond implements INodeType {
 				default: '',
 				required: true,
 				placeholder: '+4912345678',
-				displayOptions: { show: { action: ['transfer'] } },
+				displayOptions: { show: { operation: ['transfer'] } },
 				description: 'Phone number in E.164 format. The tel: prefix is added automatically.',
 			},
 			{
@@ -143,7 +164,7 @@ export class CompanyFlexRespond implements INodeType {
 				type: 'collection',
 				placeholder: 'Add Option',
 				default: {},
-				displayOptions: { show: { action: ['transfer'] } },
+				displayOptions: { show: { operation: ['transfer'] } },
 				options: [
 					{
 						displayName: 'Announcement',
@@ -172,7 +193,7 @@ export class CompanyFlexRespond implements INodeType {
 				type: 'collection',
 				placeholder: 'Add Option',
 				default: {},
-				displayOptions: { show: { action: ['hangup'] } },
+				displayOptions: { show: { operation: ['hangup'] } },
 				options: [
 					{
 						displayName: 'Hangup Reason',
@@ -192,7 +213,7 @@ export class CompanyFlexRespond implements INodeType {
 				default: 'customer',
 				required: true,
 				placeholder: 'customer, agent',
-				displayOptions: { show: { action: ['startRecognition', 'stopRecognition'] } },
+				displayOptions: { show: { operation: ['startRecognition', 'stopRecognition'] } },
 				description: 'The participant to start or stop speech recognition for',
 			},
 
@@ -203,7 +224,7 @@ export class CompanyFlexRespond implements INodeType {
 				type: 'json',
 				default: '[]',
 				required: true,
-				displayOptions: { show: { action: ['custom'] } },
+				displayOptions: { show: { operation: ['custom'] } },
 				description: 'JSON array of Bot Framework activities to send',
 			},
 		],
@@ -223,7 +244,7 @@ export class CompanyFlexRespond implements INodeType {
 		for (let i = 0; i < items.length; i++) {
 			try {
 				const conversationId = String(this.getNodeParameter('conversationId', i) ?? '').trim();
-				const action = this.getNodeParameter('action', i) as string;
+				const action = this.getNodeParameter('operation', i) as string;
 
 				if (!conversationId) {
 					throw new NodeOperationError(this.getNode(), 'Conversation ID is required', {

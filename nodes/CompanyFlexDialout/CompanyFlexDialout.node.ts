@@ -33,6 +33,21 @@ export class CompanyFlexDialout implements INodeType {
 		],
 		properties: [
 			{
+				displayName: 'Operation',
+				name: 'operation',
+				type: 'options',
+				noDataExpression: true,
+				options: [
+					{
+						name: 'Start Call',
+						value: 'startCall',
+						description: 'Call a phone number and connect it to a bot',
+						action: 'Start an outbound call',
+					},
+				],
+				default: 'startCall',
+			},
+			{
 				displayName: 'Bot ID',
 				name: 'botId',
 				type: 'string',

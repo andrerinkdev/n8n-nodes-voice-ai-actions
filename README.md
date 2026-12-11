@@ -38,15 +38,20 @@ By default the trigger registers its own route in the Bridge when you activate t
 
 Acts on an active call. It needs the conversation ID from the trigger.
 
+Resource **Call**:
+
 - **Send Text (TTS)** speaks text to the caller. In Agent Assist setups you can target only the customer or only the agent.
-- **Transfer Call** transfers the call to a phone number, optionally after an announcement.
+- **Transfer** transfers the call to a phone number, optionally after an announcement.
 - **Hang Up** ends the call.
-- **Start Recognition** and **Stop Recognition** control speech recognition for one participant.
 - **Send Custom Activity** sends raw Bot Framework activities for advanced cases.
+
+Resource **Speech Recognition**:
+
+- **Start** and **Stop** control speech recognition for one participant.
 
 ### CompanyFlex VoiceAI Dialout
 
-Starts an outbound call through the CompanyFlex Callout API. When the called person answers, the call connects to your bot and the trigger receives `call.start` with `mode: "dialout"`. The node returns the `conversationId` right away. Store it if a later workflow step needs to match the call.
+Its operation **Start Call** starts an outbound call through the CompanyFlex Callout API. When the called person answers, the call connects to your bot and the trigger receives `call.start` with `mode: "dialout"`. The node returns the `conversationId` right away. Store it if a later workflow step needs to match the call.
 
 Options include caller ID and display name, answer timeout, answering machine detection, metadata for the bot, and a status notification URL.
 

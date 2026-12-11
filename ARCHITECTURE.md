@@ -249,16 +249,18 @@ flowchart LR
 | Item-Verarbeitung | Schleife über alle Input-Items |
 | `continueOnFail` | Unterstützt |
 
-**6 Actions mit API-Endpunkten:**
+**6 Operationen in 2 Resources mit API-Endpunkten:**
 
-| Action (UI) | value | API-Endpunkt | Pflichtfelder |
-|---|---|---|---|
-| Send Text (TTS) | `text` | `POST /api/v1/conversations/{id}/text` | `text` |
-| Transfer Call | `transfer` | `POST /api/v1/conversations/{id}/transfer` | `transferTarget` |
-| Hang Up | `hangup` | `POST /api/v1/conversations/{id}/hangup` | — |
-| Start Recognition | `startRecognition` | `POST /api/v1/conversations/{id}/recognition` | `targetParticipant` |
-| Stop Recognition | `stopRecognition` | `POST /api/v1/conversations/{id}/recognition` | `targetParticipant` |
-| Send Custom Activity | `custom` | `POST /api/v1/conversations/{id}/activity` | `activities` (JSON Array) |
+Die Struktur aus `resource` und `operation` verlangt der n8n-Scanner (Regel `resource-operation-pattern`): Ein Node ohne Trigger braucht einen `operation`-Parameter mit `action`-Labels, und ab 6 Operationen eine `resource`.
+
+| Resource | Operation (UI) | value | API-Endpunkt | Pflichtfelder |
+|---|---|---|---|---|
+| Call | Send Text (TTS) | `text` | `POST /api/v1/conversations/{id}/text` | `text` |
+| Call | Transfer | `transfer` | `POST /api/v1/conversations/{id}/transfer` | `transferTarget` |
+| Call | Hang Up | `hangup` | `POST /api/v1/conversations/{id}/hangup` | — |
+| Call | Send Custom Activity | `custom` | `POST /api/v1/conversations/{id}/activity` | `activities` (JSON Array) |
+| Speech Recognition | Start | `startRecognition` | `POST /api/v1/conversations/{id}/recognition` | `targetParticipant` |
+| Speech Recognition | Stop | `stopRecognition` | `POST /api/v1/conversations/{id}/recognition` | `targetParticipant` |
 
 **Output-Schema** (wird auf Input-JSON gemergt):
 
@@ -298,6 +300,7 @@ Optionale Felder liegen je Action in einer Sammlung **Options**: `textOptions.ta
 
 | Parameter | Typ | Pflicht | Beschreibung |
 |---|---|---|---|
+| `operation` | options | ✅ | Einzige Operation `startCall` (verlangt vom n8n-Scanner) |
 | `botId` | string | ✅ | UUID des Bots |
 | `target` | string (E.164) | ✅ | Zielrufnummer, wird zu `tel:+49...` normalisiert |
 | `caller` | string (E.164) | ✅ | Anrufer-ID (muss für den Account freigegeben sein) |
