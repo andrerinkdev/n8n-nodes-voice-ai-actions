@@ -48,7 +48,8 @@ export class CompanyFlexDialout implements INodeType {
 				default: '',
 				required: true,
 				placeholder: '+4912345678',
-				description: 'Phone number to call in E.164 format (e.g. +4912345678). The tel: prefix is added automatically.',
+				description:
+					'Phone number to call in E.164 format (e.g. +4912345678). The tel: prefix is added automatically.',
 			},
 			{
 				displayName: 'Caller Number',
@@ -61,56 +62,93 @@ export class CompanyFlexDialout implements INodeType {
 					'Caller ID in E.164 format shown to the called party. Must be a number that is allowed for your account.',
 			},
 			{
-				displayName: 'Caller Display Name',
-				name: 'callerDisplayName',
-				type: 'string',
-				default: '',
-				placeholder: 'My Company',
-				description: 'Optional display name shown alongside the caller ID',
-			},
-			{
-				displayName: 'Metadata',
-				name: 'metadata',
-				type: 'json',
-				default: '{}',
-				description:
-					'Optional JSON object sent to the bot as dialoutMetadata in the call.start event',
-			},
-			{
-				displayName: 'Answer Timeout (Seconds)',
-				name: 'answerTimeoutSec',
-				type: 'number',
-				typeOptions: { minValue: 1, maxValue: 300 },
-				default: 20,
-				description: 'Seconds to wait for the target to answer before giving up (1-300)',
-			},
-			{
-				displayName: 'Machine Detection',
-				name: 'machineDetection',
-				type: 'options',
+				displayName: 'Options',
+				name: 'options',
+				type: 'collection',
+				placeholder: 'Add Option',
+				default: {},
 				options: [
 					{
-						name: 'Detect',
-						value: 'detect',
-						description: 'Detect answering machines and allow the bot to leave a voicemail',
+						displayName: 'Answer Timeout (Seconds)',
+						name: 'answerTimeoutSec',
+						type: 'number',
+						typeOptions: { minValue: 1, maxValue: 300 },
+						default: 20,
+						description: 'Seconds to wait for the target to answer before giving up (1-300)',
 					},
-					{ name: 'Disabled', value: 'disabled', description: 'No machine detection' },
 					{
-						name: 'Disconnect',
-						value: 'disconnect',
-						description: 'Hang up immediately if an answering machine is detected',
+						displayName: 'Caller Display Name',
+						name: 'callerDisplayName',
+						type: 'string',
+						default: '',
+						placeholder: 'My Company',
+						description: 'Display name shown alongside the caller ID',
+					},
+					{
+						displayName: 'Machine Detection',
+						name: 'machineDetection',
+						type: 'options',
+						options: [
+							{
+								name: 'Detect',
+								value: 'detect',
+								description: 'Detect answering machines and allow the bot to leave a voicemail',
+							},
+							{ name: 'Disabled', value: 'disabled', description: 'No machine detection' },
+							{
+								name: 'Disconnect',
+								value: 'disconnect',
+								description: 'Hang up immediately if an answering machine is detected',
+							},
+						],
+						default: 'disabled',
+						description: 'How to handle answering machines or fax tones',
+					},
+					{
+						displayName: 'Metadata',
+						name: 'metadata',
+						type: 'fixedCollection',
+						typeOptions: { multipleValues: true },
+						placeholder: 'Add Metadata Field',
+						default: {},
+						description:
+							'Key-value pairs sent to the bot as dialoutMetadata in the call.start event',
+						options: [
+							{
+								displayName: 'Field',
+								name: 'fields',
+								values: [
+									{
+										displayName: 'Key',
+										name: 'key',
+										type: 'string',
+										default: '',
+										required: true,
+										placeholder: 'customerId',
+										description: 'Name of the metadata field',
+									},
+									{
+										displayName: 'Value',
+										name: 'value',
+										type: 'string',
+										default: '',
+										required: true,
+										placeholder: '12345',
+										description: 'Value of the metadata field',
+									},
+								],
+							},
+						],
+					},
+					{
+						displayName: 'Notify URL',
+						name: 'notifyUrl',
+						type: 'string',
+						default: '',
+						placeholder: 'https://my-app.example.com/call-status',
+						description: 'URL that receives call-status update notifications',
 					},
 				],
-				default: 'disabled',
-				description: 'How to handle answering machines or fax tones',
-			},
-			{
-				displayName: 'Notify URL',
-				name: 'notifyUrl',
-				type: 'string',
-				default: '',
-				placeholder: 'https://my-app.example.com/call-status',
-				description: 'Optional URL to receive call-status update notifications',
 			},
 		],
 	};
@@ -125,10 +163,7 @@ export class CompanyFlexDialout implements INodeType {
 		const clientSecret = credentials.clientSecret as string;
 
 		if (!apiUrl) {
-			throw new NodeOperationError(
-				this.getNode(),
-				'Callout API URL is required in credentials',
-			);
+			throw new NodeOperationError(this.getNode(), 'Callout API URL is required in credentials');
 		}
 		if (!clientId || !clientSecret) {
 			throw new NodeOperationError(
@@ -142,11 +177,17 @@ export class CompanyFlexDialout implements INodeType {
 				const botId = this.getNodeParameter('botId', i) as string;
 				let target = (this.getNodeParameter('target', i) as string).trim();
 				let caller = (this.getNodeParameter('caller', i) as string).trim();
-				const callerDisplayName = this.getNodeParameter('callerDisplayName', i, '') as string;
-				const metadataJson = this.getNodeParameter('metadata', i, '{}') as string | object;
-				const answerTimeoutSec = this.getNodeParameter('answerTimeoutSec', i, 20) as number;
-				const machineDetection = this.getNodeParameter('machineDetection', i, 'disabled') as string;
-				const notifyUrl = this.getNodeParameter('notifyUrl', i, '') as string;
+				const options = this.getNodeParameter('options', i, {}) as {
+					answerTimeoutSec?: number;
+					callerDisplayName?: string;
+					machineDetection?: string;
+					metadata?: { fields?: Array<{ key: string; value: string }> };
+					notifyUrl?: string;
+				};
+				const callerDisplayName = options.callerDisplayName ?? '';
+				const answerTimeoutSec = options.answerTimeoutSec ?? 20;
+				const machineDetection = options.machineDetection ?? 'disabled';
+				const notifyUrl = options.notifyUrl ?? '';
 
 				if (!botId) {
 					throw new NodeOperationError(this.getNode(), 'Bot ID is required', { itemIndex: i });
@@ -164,7 +205,11 @@ export class CompanyFlexDialout implements INodeType {
 
 				// Normalize target: strip @domain, add tel: prefix
 				target = target.split('@')[0];
-				if (!target.startsWith('tel:') && !target.startsWith('sip:') && !target.startsWith('sips:')) {
+				if (
+					!target.startsWith('tel:') &&
+					!target.startsWith('sip:') &&
+					!target.startsWith('sips:')
+				) {
 					target = `tel:${target}`;
 				}
 
@@ -188,16 +233,13 @@ export class CompanyFlexDialout implements INodeType {
 					);
 				}
 
-				// Parse metadata
-				let metadata: Record<string, unknown> | undefined;
-				try {
-					const parsed =
-						typeof metadataJson === 'string' ? JSON.parse(metadataJson) : metadataJson;
-					if (parsed && typeof parsed === 'object' && Object.keys(parsed as object).length > 0) {
-						metadata = parsed as Record<string, unknown>;
-					}
-				} catch {
-					throw new NodeOperationError(this.getNode(), 'Invalid metadata JSON', { itemIndex: i });
+				// Build metadata from the key-value pairs
+				let metadata: Record<string, string> | undefined;
+				for (const field of options.metadata?.fields ?? []) {
+					const key = String(field.key ?? '').trim();
+					if (!key) continue;
+					metadata = metadata ?? {};
+					metadata[key] = String(field.value ?? '');
 				}
 
 				const body: Record<string, unknown> = {

@@ -129,6 +129,7 @@ export class CompanyFlexTrigger implements INodeType {
 				name: 'autoRegister',
 				type: 'boolean',
 				default: true,
+				required: true,
 				description:
 					'Whether to create the route in the CompanyFlex Bridge on activation and remove it on deactivation. Turn off to manage routes manually in the Bridge admin dashboard.',
 			},

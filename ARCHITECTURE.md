@@ -274,6 +274,8 @@ flowchart LR
 }
 ```
 
+Optionale Felder liegen je Action in einer Sammlung **Options**: `textOptions.targetParticipant`, `transferOptions.announcement` und `transferOptions.delayMs`, `hangupOptions.reason`.
+
 > **Agent Assist Support:** Die TTS-Action unterstützt `targetParticipant` (`customer` / `agent`) für Agent-Assist-Szenarien — wo Bot und Agent gleichzeitig im Call sind und selektiv angesprochen werden können.
 
 ---
@@ -299,11 +301,13 @@ flowchart LR
 | `botId` | string | ✅ | UUID des Bots |
 | `target` | string (E.164) | ✅ | Zielrufnummer, wird zu `tel:+49...` normalisiert |
 | `caller` | string (E.164) | ✅ | Anrufer-ID (muss für den Account freigegeben sein) |
-| `callerDisplayName` | string | — | Anzeigename für den Anrufer |
-| `metadata` | JSON Object | — | Beliebige Daten als `dialoutMetadata` im call.start |
-| `answerTimeoutSec` | number | — | Wartezeit bis Abbruch (Standard: 20 s, immer gesendet) |
-| `machineDetection` | options | — | `disabled` / `detect` / `disconnect` |
-| `notifyUrl` | string | — | Callback-URL für Anrufstatus-Events |
+| `options.answerTimeoutSec` | number | — | Wartezeit bis Abbruch (Standard: 20 s, immer gesendet) |
+| `options.callerDisplayName` | string | — | Anzeigename für den Anrufer |
+| `options.machineDetection` | options | — | `disabled` / `detect` / `disconnect` (Standard: `disabled`, immer gesendet) |
+| `options.metadata` | Key-Value-Liste | — | Wird als Objekt gesendet und kommt als `dialoutMetadata` im call.start an |
+| `options.notifyUrl` | string | — | Callback-URL für Anrufstatus-Events |
+
+Optionale Felder liegen in der Sammlung **Options**. Das entspricht den n8n-Vorgaben für Community Nodes.
 
 **Telefonnummer-Normalisierung:**
 

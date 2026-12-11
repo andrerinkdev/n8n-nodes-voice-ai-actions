@@ -1,17 +1,17 @@
 {
-  "node": "n8n-nodes-voice-ai-actions.companyFlexTrigger",
-  "nodeVersion": "1.0",
-  "codexVersion": "1.0",
-  "categories": ["Communication"],
-  "subcategories": {
-    "Communication": ["Voice"]
-  },
-  "resources": {
-    "primaryDocumentation": [
-      {
-        "url": "https://github.com/andrerinkdev/n8n-nodes-voice-ai-actions"
-      }
-    ]
-  },
-  "alias": ["voice", "phone", "call", "telephony", "sip", "companyflex"]
+	"node": "n8n-nodes-voice-ai-actions.companyFlexTrigger",
+	"nodeVersion": "1.0",
+	"codexVersion": "1.0",
+	"categories": ["Communication"],
+	"subcategories": {
+		"Communication": ["Voice"]
+	},
+	"resources": {
+		"primaryDocumentation": [
+			{
+				"url": "https://github.com/andrerinkdev/n8n-nodes-voice-ai-actions"
+			}
+		]
+	},
+	"alias": ["voice", "phone", "call", "telephony", "sip", "companyflex"]
 }

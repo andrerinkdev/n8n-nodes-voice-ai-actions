@@ -107,14 +107,23 @@ export class CompanyFlexRespond implements INodeType {
 				description: 'Text to speak via TTS',
 			},
 			{
-				displayName: 'Target Participant',
-				name: 'textTargetParticipant',
-				type: 'string',
-				default: '',
-				placeholder: 'customer, agent (empty = all)',
+				displayName: 'Options',
+				name: 'textOptions',
+				type: 'collection',
+				placeholder: 'Add Option',
+				default: {},
 				displayOptions: { show: { action: ['text'] } },
-				description:
-					'Which participant should hear the TTS. Leave empty for standard bot mode. Use "customer" or "agent" for Agent Assist.',
+				options: [
+					{
+						displayName: 'Target Participant',
+						name: 'targetParticipant',
+						type: 'string',
+						default: '',
+						placeholder: 'customer, agent',
+						description:
+							'Which participant should hear the TTS. Leave empty for standard bot mode. Use "customer" or "agent" for Agent Assist.',
+					},
+				],
 			},
 
 			// --- Transfer ---
@@ -129,33 +138,50 @@ export class CompanyFlexRespond implements INodeType {
 				description: 'Phone number in E.164 format. The tel: prefix is added automatically.',
 			},
 			{
-				displayName: 'Announcement',
-				name: 'transferAnnouncement',
-				type: 'string',
-				default: '',
-				placeholder: 'Connecting you now...',
+				displayName: 'Options',
+				name: 'transferOptions',
+				type: 'collection',
+				placeholder: 'Add Option',
+				default: {},
 				displayOptions: { show: { action: ['transfer'] } },
-				description: 'Optional text to speak before transferring',
-			},
-			{
-				displayName: 'Announcement Delay (Milliseconds)',
-				name: 'transferDelay',
-				type: 'number',
-				typeOptions: { minValue: 0, maxValue: 60000 },
-				default: 4000,
-				displayOptions: { show: { action: ['transfer'] } },
-				description:
-					'Milliseconds to wait after announcement before executing the transfer. Only used when an Announcement is set.',
+				options: [
+					{
+						displayName: 'Announcement',
+						name: 'announcement',
+						type: 'string',
+						default: '',
+						placeholder: 'Connecting you now...',
+						description: 'Text to speak before transferring',
+					},
+					{
+						displayName: 'Announcement Delay (Milliseconds)',
+						name: 'delayMs',
+						type: 'number',
+						typeOptions: { minValue: 0, maxValue: 60000 },
+						default: 4000,
+						description:
+							'Milliseconds to wait after the announcement before executing the transfer. Only used when an announcement is set.',
+					},
+				],
 			},
 
 			// --- Hangup ---
 			{
-				displayName: 'Hangup Reason',
-				name: 'hangupReason',
-				type: 'string',
-				default: '',
+				displayName: 'Options',
+				name: 'hangupOptions',
+				type: 'collection',
+				placeholder: 'Add Option',
+				default: {},
 				displayOptions: { show: { action: ['hangup'] } },
-				description: 'Optional reason string for the hangup (for logging/reporting)',
+				options: [
+					{
+						displayName: 'Hangup Reason',
+						name: 'reason',
+						type: 'string',
+						default: '',
+						description: 'Reason for the hangup, used for logging and reporting',
+					},
+				],
 			},
 
 			// --- Recognition ---
@@ -213,7 +239,13 @@ export class CompanyFlexRespond implements INodeType {
 				switch (action) {
 					case 'text': {
 						const text = this.getNodeParameter('text', i) as string;
-						const participant = this.getNodeParameter('textTargetParticipant', i, '') as string;
+						const { targetParticipant: participant = '' } = this.getNodeParameter(
+							'textOptions',
+							i,
+							{},
+						) as {
+							targetParticipant?: string;
+						};
 						if (!text) {
 							throw new NodeOperationError(this.getNode(), 'Text is required for TTS action', {
 								itemIndex: i,
@@ -227,8 +259,11 @@ export class CompanyFlexRespond implements INodeType {
 
 					case 'transfer': {
 						const target = this.getNodeParameter('transferTarget', i) as string;
-						const announcement = this.getNodeParameter('transferAnnouncement', i, '') as string;
-						const delayMs = this.getNodeParameter('transferDelay', i, 4000) as number;
+						const { announcement = '', delayMs = 4000 } = this.getNodeParameter(
+							'transferOptions',
+							i,
+							{},
+						) as { announcement?: string; delayMs?: number };
 						if (!target) {
 							throw new NodeOperationError(this.getNode(), 'Transfer target is required', {
 								itemIndex: i,
@@ -244,7 +279,9 @@ export class CompanyFlexRespond implements INodeType {
 					}
 
 					case 'hangup': {
-						const reason = this.getNodeParameter('hangupReason', i, '') as string;
+						const { reason = '' } = this.getNodeParameter('hangupOptions', i, {}) as {
+							reason?: string;
+						};
 						endpoint = `${basePath}/hangup`;
 						if (reason) body.reason = reason;
 						break;
